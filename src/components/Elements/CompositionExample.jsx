@@ -9,6 +9,7 @@ import { ThemeContext } from "../../context/themeContext";
 
 function GaugePointer(props) {
   const {color} = props;
+  
   const { valueAngle, outerRadius, cx, cy } = useGaugeState();
 
   if (valueAngle === null) {
@@ -43,11 +44,6 @@ export default function CompositionExample(props) {
       startAngle={-90}
       endAngle={90}
       value={data}
-      sx={() => ({
-        [`& .value-arc`]: {
-          fill: "#299D91",
-        },
-      })}
     >
       <GaugeReferenceArc />
       <GaugeValueArc sx={{fill:theme.color}} />

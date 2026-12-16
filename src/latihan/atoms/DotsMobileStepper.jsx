@@ -30,9 +30,9 @@ export default function DotsMobileStepper(props) {
         position="static"
         activeStep={activeStep}
         sx={{ 
-          "& .MuiMobileStepper-dot": { 
-	          backgroundColor: "darkgray" 
-	        },
+          maxWidth: "400",
+          flexGrow: 1,
+          "& .MuiMobileStepper-dot": { backgroundColor: "darkgray" },
           "& .MuiMobileStepper-dotActive": {
             backgroundColor: themeMode.color,
           },
