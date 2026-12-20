@@ -7,19 +7,22 @@ import MoreVertIcon from "@mui/icons-material/MoreVert";
 import Icon from "../Elements/Icon";
 import { NavLink } from "react-router-dom";
 import { ThemeContext } from "../../context/themeContext";
+import { AuthContext } from "../../context/authContext";
+import { logoutService } from "../../services/authService";
 
 function MainLayout(props) {
   const { children } = props;
 
   const themes = [
-  { name: "theme-green", bgcolor: "bg-[#299D91]", color: "#299D91" },
-  { name: "theme-blue", bgcolor: "bg-[#1E90FF]", color: "#1E90FF" },
-  { name: "theme-purple", bgcolor: "bg-[#6A5ACD]", color: "#6A5ACD" },
-  { name: "theme-pink", bgcolor: "bg-[#DB7093]", color: "#DB7093" },
-  { name: "theme-brown", bgcolor: "bg-[#8B4513]", color: "#8B4513" },
-];
+    { name: "theme-green", bgcolor: "bg-[#299D91]", color: "#299D91" },
+    { name: "theme-blue", bgcolor: "bg-[#1E90FF]", color: "#1E90FF" },
+    { name: "theme-purple", bgcolor: "bg-[#6A5ACD]", color: "#6A5ACD" },
+    { name: "theme-pink", bgcolor: "bg-[#DB7093]", color: "#DB7093" },
+    { name: "theme-brown", bgcolor: "bg-[#8B4513]", color: "#8B4513" },
+  ];
 
-const [theme, setTheme] = useState(ThemeContext );
+  const { theme, setTheme } = useContext(ThemeContext);
+  const { user, logout } = useContext(AuthContext);
 
   const menu = [
     { id: 1, name: "Overview", icon: <Icon.Overview />, link: "/" },
@@ -31,14 +34,27 @@ const [theme, setTheme] = useState(ThemeContext );
     { id: 7, name: "Settings", icon: <Icon.Setting />, link: "/setting" },
   ];
 
+  const handleLogout = async () => {
+    try {
+      await logoutService();
+      logout();
+    } catch (err) {
+      console.error("Logout gagal:", err);
+
+      if (err.status === 401) {
+        logout();
+      }
+    }
+  };
+
   return (
-<div className={`flex min-h-screen ${theme.name}`}>
+    <div className={`flex min-h-screen ${theme.name}`}>
 
       {/* Sidebar */}
       <aside className="bg-defaultBlack w-40 min-w-40 shrink-0 text-special-bg2 flex flex-col justify-between px-3 py-12">
 
         <div>
-          {/* Logo */}  
+          {/* Logo */}
           <div className="mb-10">
             <Logo variant="secondary" />
           </div>
@@ -68,57 +84,63 @@ const [theme, setTheme] = useState(ThemeContext );
             ))}
           </nav>
         </div>
-        
+
+        {/* Themes */}
         <div>
-            Themes
-            <div className="flex flex-col sm:flex-row gap-2 items-center">
-              {themes.map((t) => (
-                <div
-                  key={t.name}
-                  className={`${t.bgcolor} w-6 h-6 rounded-md cursor-pointer mb-2`}
-                  onClick={() => setTheme(t)}
-                ></div>
-              ))}
-            </div>
+          Themes
+          <div className="flex flex-col sm:flex-row gap-2 items-center">
+            {themes.map((t) => (
+              <div
+                key={t.name}
+                className={`${t.bgcolor} w-6 h-6 rounded-md cursor-pointer mb-2`}
+                onClick={() => setTheme(t)}
+              ></div>
+            ))}
+          </div>
         </div>
-        
+
         {/* Logout dan Profile */}
         <div>
-        {/* Logout */}
-        <NavLink to="/login">
-        <div className="flex items-center bg-special-bg3 text-white px-3 py-3 rounded-md">
-            <div className="mx-auto sm:mx-0 text-primary">
-            <Icon.Logout />
+
+          {/* Logout */}
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full cursor-pointer text-left"
+          >
+            <div className="flex items-center bg-special-bg3 text-white px-3 py-3 rounded-md">
+              <div className="mx-auto sm:mx-0 text-primary">
+                <Icon.Logout />
+              </div>
+
+              <div className="ms-3">
+                Logout
+              </div>
             </div>
-            <div className="ms-3">Logout</div>
+          </button>
+
+          {/* Garis pemisah */}
+          <div className="border my-8 border-b-special-bg"></div>
+
+          {/* User Profile */}
+          <div className="flex justify-between items-center text-xs text-white">
+
+            <div className="shrink-0">
+              Avatar
+            </div>
+
+            <div className="hidden sm:block">
+              <div>{user?.name}</div>
+              <div>View Profile</div>
+            </div>
+
+            <div className="shrink-0">
+              <MoreVertIcon fontSize="small" />
+            </div>
+
+          </div>
         </div>
-        </NavLink>
-
-        {/* Garis pemisah */}
-        <div className="border my-8 border-b-special-bg"></div>
-
-        
-        {/* User Profile */}
-        <div className="flex justify-between items-center text-xs text-white">
-
-        <div className="shrink-0">
-            Avatar
-        </div>
-
-        <div className="leading-tight">
-            Username
-            <br />
-            View Profile
-        </div>
-
-        <div className="shrink-0">
-            <MoreVertIcon fontSize="small" />
-        </div>
-
-        </div>
-        </div>
-        </aside>
-
+      </aside>
 
       {/* Main Content */}
       <div className="bg-special-mainBg flex-1 min-w-0 flex flex-col">
@@ -128,7 +150,7 @@ const [theme, setTheme] = useState(ThemeContext );
 
           <div className="flex items-center">
             <div className="font-bold text-2xl me-6">
-              Username
+              {user?.name}
             </div>
 
             <div className="text-gray-03 flex items-center">

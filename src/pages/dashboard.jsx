@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useContext, useEffect, useState } from "react";
 import MainLayout from "../components/Layouts/MainLayout";
 import CardBalance from "../components/Fragments/CardBalance";
 import CardGoal from "../components/Fragments/CardGoal";
@@ -7,10 +7,39 @@ import CardUpcomingBill from "../components/Fragments/CardUpcomingBill";
 import CardRecentTransaction from "../components/Fragments/CardRecentTransaction";
 import CardStatistic from "../components/Fragments/CardStatistic";
 import CardExpenseBreakdown from "../components/Fragments/CardExpenseBreakdown";
-import { expensesBreakdowns, bills, transactions, balances, goals, expensesStatistics } from "../data";
+
+import {
+  expensesBreakdowns,
+  bills,
+  transactions,
+  balances,
+  expensesStatistics
+} from "../data";
+
+import { goalService } from "../services/dataService";
+import { AuthContext } from "../context/authContext";
 
 function Dashboard() {
-  console.log(transactions);
+  const [goals, setGoals] = useState({});
+const { logout } = useContext(AuthContext);
+
+const fetchGoals = async () => {
+  try {
+    const data = await goalService();
+    setGoals(data);
+  } catch (err) {
+    console.error("Gagal mengambil data goals:", err);
+    if (err.status === 401) {
+      logout();
+    }
+  }
+};
+
+useEffect(() => {
+  fetchGoals();
+}, []);
+
+console.log(goals);
 
   return (
     <MainLayout>
@@ -43,7 +72,7 @@ function Dashboard() {
 
         {/* Expenses Breakdown */}
         <div className="sm:col-span-8">
-          <CardExpenseBreakdown data={expensesBreakdowns}/>
+          <CardExpenseBreakdown data={expensesBreakdowns} />
         </div>
 
       </div>
